@@ -1,986 +1,394 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#08090f">
+<meta name="theme-color" content="#080a10">
 <title>KJ Calculator</title>
 
 <style>
-:root {
-  --bg:#08090f;
-  --panel:#141620;
-  --panel2:#1d202c;
-  --text:#f7f7ff;
-  --muted:#85899d;
-  --accent:#a78bfa;
-  --accent2:#7c5cff;
-  --border:rgba(255,255,255,.08);
-  --good:#50e3a4;
-  --danger:#ff667d;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080a10;color:#fff;
+ font-family:Arial,sans-serif;
+ height:100dvh;overflow:hidden;
+}
+.app{
+ max-width:480px;width:100%;height:100dvh;
+ margin:auto;padding:12px 16px;
+ display:flex;flex-direction:column;gap:10px;
+}
+header{
+ height:45px;display:flex;
+ justify-content:space-between;align-items:center;
+}
+.brand{font-size:19px;font-weight:900;letter-spacing:1px}
+.brand span{color:#a78bfa}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.topbtn{
+ background:#171c2a;color:white;
+ border:1px solid #30364a;border-radius:12px;padding:10px;
+}
+.display{
+ flex:1;min-height:120px;max-height:220px;
+ border:1px solid #292f40;border-radius:23px;
+ background:linear-gradient(140deg,#1a2031,#0c101a);
+ padding:18px;display:flex;flex-direction:column;
+ justify-content:flex-end;overflow:hidden;
+}
+.status{
+ display:flex;justify-content:space-between;
+ color:#929bb0;font-size:10px;
+ letter-spacing:1px;margin-bottom:auto;
+}
+.expression{
+ text-align:right;color:#929bb0;
+ font-size:19px;min-height:30px;
+ overflow:hidden;white-space:nowrap;
+}
+.result{
+ text-align:right;font-size:clamp(38px,10vw,56px);
+ font-weight:700;overflow-x:auto;white-space:nowrap;
+}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tool{
+ background:#171c2a;color:#c8c9e8;
+ border:1px solid #30364a;border-radius:11px;
+ padding:10px 2px;font-size:12px;
+}
+.keypad{
+ flex:1.5;min-height:0;
+ display:grid;grid-template-columns:repeat(4,1fr);
+ grid-template-rows:repeat(7,minmax(0,1fr));
+ gap:7px;
+}
+.key{
+ border:1px solid #292f40;border-radius:16px;
+ background:#1a2030;color:white;
+ font-size:22px;font-weight:600;
+}
+.key:active{background:#414b64}
+.fn{background:#19182b;color:#bba5ff}
+.action{background:#293044;color:#e2c8ff}
+.equal{
+ background:linear-gradient(140deg,#aa91ff,#7654d7);
+ border:0;font-size:27px;
+}
+.zero{grid-column:span 2}
+footer{
+ height:22px;display:flex;
+ justify-content:space-between;align-items:center;
+ font-size:10px;color:#929bb0;
+}
+footer strong{color:#a78bfa}
+.modal{
+ position:fixed;inset:0;background:#000c;
+ display:none;align-items:flex-end;justify-content:center;
+ padding:12px;
+}
+.modal.show{display:flex}
+.sheet{
+ width:100%;max-width:450px;max-height:75%;
+ background:#151b29;border:1px solid #30364a;
+ border-radius:22px;padding:18px;
+ display:flex;flex-direction:column;gap:14px;
+}
+.sheethead{display:flex;justify-content:space-between;align-items:center}
+.sheethead button{
+ background:#292f40;color:white;border:0;
+ border-radius:9px;padding:9px;
+}
+.history{overflow:auto;display:flex;flex-direction:column;gap:8px}
+.historyitem{
+ padding:13px;background:#202739;
+ border-radius:12px;border:1px solid #30364a;
+}
+.historyitem small{color:#9ba4b9}
+.historyitem strong{display:block;margin-top:5px}
+@media(max-height:700px){
+ .app{padding:8px 13px;gap:7px}
+ .display{min-height:90px;padding:12px}
+ .keypad{gap:5px}
+ .key{border-radius:12px;font-size:19px}
+ .tool{padding:7px 2px}
 }
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-  -webkit-tap-highlight-color:transparent;
-}
-
-body {
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",
-               "Segoe UI",Roboto,sans-serif;
-  min-height:100vh;
-  padding:0 0 35px;
-  overflow-x:hidden;
-  transition:.3s;
-}
-
-body.light {
-  --bg:#f3f4fa;
-  --panel:#ffffff;
-  --panel2:#e9eaf3;
-  --text:#161724;
-  --muted:#77798b;
-  --border:rgba(0,0,0,.08);
-}
-
-body.green {
-  --accent:#47e6a4;
-  --accent2:#14b879;
-}
-
-body.blue {
-  --accent:#66b7ff;
-  --accent2:#3289ff;
-}
-
-body.pink {
-  --accent:#ff91c8;
-  --accent2:#e94c9b;
-}
-
-body.orange {
-  --accent:#ffbd66;
-  --accent2:#ff8d35;
-}
-
-body.purple {
-  --accent:#a78bfa;
-  --accent2:#7c5cff;
-}
-
-/* Background glow */
-
-body:before {
-  content:"";
-  position:fixed;
-  width:280px;
-  height:280px;
-  border-radius:50%;
-  background:var(--accent);
-  opacity:.08;
-  filter:blur(100px);
-  top:-90px;
-  right:-80px;
-  pointer-events:none;
-}
-
-/* iOS-style top display */
-
-.statusbar {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:13px 25px 5px;
-  font-size:13px;
-  font-weight:700;
-  height:42px;
-}
-
-.status-icons {
-  display:flex;
-  gap:7px;
-  align-items:center;
-}
-
-.island-wrap {
-  display:flex;
-  justify-content:center;
-  position:relative;
-  z-index:20;
-  height:60px;
-}
-
-.island {
-  background:#000;
-  color:white;
-  width:132px;
-  height:38px;
-  border-radius:30px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:8px 14px;
-  transition:all .35s cubic-bezier(.2,.8,.2,1);
-  box-shadow:0 5px 25px #0006;
-  cursor:pointer;
-  overflow:hidden;
-}
-
-.island.expanded {
-  width:min(340px,90vw);
-  height:100px;
-  border-radius:27px;
-  align-items:flex-start;
-  padding:16px;
-}
-
-.island-dot {
-  width:8px;
-  height:8px;
-  background:var(--accent);
-  border-radius:50%;
-  box-shadow:0 0 12px var(--accent);
-}
-
-.island-title {
-  font-size:11px;
-  font-weight:700;
-  letter-spacing:1px;
-}
-
-.island-content {
-  display:none;
-  width:100%;
-}
-
-.island.expanded .island-content {
-  display:block;
-}
-
-.island.expanded .island-mini {
-  display:none;
-}
-
-.island-head {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-size:12px;
-}
-
-.island-message {
-  color:#aaa;
-  font-size:11px;
-  margin-top:7px;
-}
-
-.island-actions {
-  display:flex;
-  gap:8px;
-  margin-top:9px;
-}
-
-.island-actions button {
-  background:#222;
-  color:white;
-  border:0;
-  border-radius:12px;
-  padding:7px 12px;
-  font-size:11px;
-}
-
-/* Main layout */
-
-.container {
-  max-width:520px;
-  margin:auto;
-  padding:8px 17px;
-}
-
-.header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:8px 0 18px;
-}
-
-.logo {
-  font-size:22px;
-  font-weight:900;
-  letter-spacing:-1px;
-}
-
-.logo span {
-  color:var(--accent);
-}
-
-.version {
-  font-size:10px;
-  color:var(--muted);
-  margin-top:3px;
-}
-
-.header-actions {
-  display:flex;
-  gap:8px;
-}
-
-.icon-btn {
-  border:1px solid var(--border);
-  background:var(--panel);
-  color:var(--text);
-  width:40px;
-  height:40px;
-  border-radius:14px;
-  font-size:17px;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-}
-
-/* Display */
-
-.display {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:28px;
-  padding:20px;
-  min-height:165px;
-  margin-bottom:14px;
-  position:relative;
-  overflow:hidden;
-}
-
-.display:after {
-  content:"";
-  position:absolute;
-  width:160px;
-  height:160px;
-  background:var(--accent);
-  opacity:.05;
-  filter:blur(70px);
-  right:-30px;
-  top:-20px;
-}
-
-.display-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:20px;
-}
-
-.mode-pill {
-  border:1px solid var(--border);
-  border-radius:20px;
-  padding:5px 10px;
-  color:var(--accent);
-  background:var(--panel2);
-  cursor:pointer;
-}
-
-.expression {
-  font-size:20px;
-  color:var(--muted);
-  min-height:30px;
-  text-align:right;
-  word-break:break-all;
-}
-
-.result {
-  font-size:clamp(32px,9vw,48px);
-  font-weight:700;
-  text-align:right;
-  letter-spacing:-2px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-
-.result.small {
-  font-size:27px;
-}
-
-.display-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-top:14px;
-  font-size:11px;
-  color:var(--muted);
-}
-
-.copy-btn {
-  background:transparent;
-  border:0;
-  color:var(--accent);
-  cursor:pointer;
-}
-
-/* Tabs */
-
-.tabs {
-  display:flex;
-  gap:7px;
-  overflow-x:auto;
-  scrollbar-width:none;
-  margin:0 0 14px;
-  padding-bottom:2px;
-}
-
-.tabs::-webkit-scrollbar {
-  display:none;
-}
-
-.tab {
-  flex-shrink:0;
-  padding:10px 15px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  color:var(--muted);
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-.tab.active {
-  color:white;
-  background:var(--accent2);
-  border-color:transparent;
-}
-
-/* Keypad */
-
-.keypad {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
-}
-
-.key {
-  border:0;
-  border-radius:21px;
-  background:var(--panel2);
-  color:var(--text);
-  min-height:64px;
-  font-size:22px;
-  font-weight:600;
-  cursor:pointer;
-  transition:transform .1s,filter .15s;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
-}
-
-.key:active {
-  transform:scale(.94);
-  filter:brightness(1.3);
-}
-
-.key.function {
-  color:var(--accent);
-  font-size:16px;
-  background:var(--panel);
-}
-
-.key.operator {
-  background:var(--panel);
-  color:var(--accent);
-  font-size:25px;
-}
-
-.key.danger {
-  color:var(--danger);
-}
-
-.key.equal {
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  color:white;
-}
-
-.key.zero {
-  grid-column:span 2;
-}
-
-.key sup {
-  font-size:10px;
-}
-
-/* Panels */
-
-.panel {
-  display:none;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:25px;
-  padding:18px;
-  margin-top:12px;
-}
-
-.panel.active {
-  display:block;
-  animation:fade .25s ease;
-}
-
-@keyframes fade {
-  from {opacity:0;transform:translateY(6px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-.panel h3 {
-  font-size:17px;
-  margin-bottom:5px;
-}
-
-.panel p {
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:14px;
-}
-
-.field {
-  margin-bottom:12px;
-}
-
-.field label {
-  display:block;
-  font-size:11px;
-  color:var(--muted);
-  margin-bottom:6px;
-}
-
-.field input,.field select,.field textarea {
-  width:100%;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:var(--panel2);
-  color:var(--text);
-  padding:13px;
-  font-size:15px;
-  outline:none;
-}
-
-.field textarea {
-  min-height:85px;
-  resize:vertical;
-}
-
-.action-btn {
-  width:100%;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  border:0;
-  border-radius:15px;
-  color:white;
-  padding:14px;
-  font-weight:800;
-  cursor:pointer;
-  margin-top:5px;
-}
-
-.output {
-  background:var(--panel2);
-  border-radius:14px;
-  padding:14px;
-  margin-top:12px;
-  font-size:14px;
-  word-break:break-word;
-}
-
-.output strong {
-  color:var(--accent);
-}
-
-.grid2 {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-
-.small-btn {
-  border:1px solid var(--border);
-  background:var(--panel2);
-  color:var(--text);
-  padding:12px;
-  border-radius:14px;
-  cursor:pointer;
-}
-
-/* Graph */
-
-.graph-wrap {
-  background:var(--panel2);
-  border-radius:16px;
-  padding:5px;
-  overflow:hidden;
-}
-
-canvas {
-  width:100%;
-  height:260px;
-  display:block;
-}
-
-/* History */
-
-.history-item {
-  padding:12px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.history-item:last-child {
-  border:0;
-}
-
-.history-expression {
-  color:var(--muted);
-  font-size:12px;
-  word-break:break-all;
-}
-
-.history-result {
-  font-size:18px;
-  font-weight:700;
-  margin-top:4px;
-}
-
-.history-tools {
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:10px;
-}
-
-/* Formula library */
-
-.formula {
-  padding:12px;
-  background:var(--panel2);
-  border-radius:14px;
-  margin-bottom:8px;
-}
-
-.formula h4 {
-  font-size:13px;
-  margin-bottom:5px;
-}
-
-.formula div {
-  color:var(--accent);
-  font-family:monospace;
-  font-size:14px;
-}
-
-/* Settings */
-
-.theme-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-}
-
-.theme-choice {
-  padding:15px 10px;
-  border:1px solid var(--border);
-  border-radius:15px;
-  background:var(--panel2);
-  color:var(--text);
-  text-align:center;
-  font-size:12px;
-  cursor:pointer;
-}
-
-.theme-dot {
-  width:23px;
-  height:23px;
-  border-radius:50%;
-  display:block;
-  margin:0 auto 7px;
-}
-
-/* Bottom navigation */
-
-.footer {
-  text-align:center;
-  padding:24px 10px 10px;
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:1px;
-}
-
-.toast {
-  position:fixed;
-  bottom:25px;
-  left:50%;
-  transform:translate(-50%,20px);
-  background:#222431;
-  color:white;
-  padding:12px 18px;
-  border-radius:30px;
-  font-size:12px;
-  opacity:0;
-  transition:.3s;
-  pointer-events:none;
-  z-index:100;
-  white-space:nowrap;
-}
-
-.toast.show {
-  opacity:1;
-  transform:translate(-50%,0);
-}
-
-@media(max-width:380px) {
-  .key {min-height:56px;font-size:19px}
-  .keypad {gap:7px}
-  .container {padding:8px 12px}
-}
-
 </style>
 </head>
 
-<body class="purple">
+<body>
+<div class="app">
 
-<!-- iPhone-style status bar -->
-<div class="statusbar">
-  <span id="clock">9:41</span>
-  <div class="status-icons">
-    <span>●●●</span>
-    <span>Wi-Fi</span>
-    <span>▰</span>
-  </div>
-</div>
-
-<!-- Dynamic Island simulation -->
-<div class="island-wrap">
-  <div class="island" id="island" onclick="toggleIsland()">
-    <div class="island-mini">
-      <span class="island-dot"></span>
-      <span class="island-title">KJ CALCULATOR</span>
-    </div>
-
-    <div class="island-content">
-      <div class="island-head">
-        <strong>⚡ KJ Calculator</strong>
-        <span id="islandTime">Ready</span>
-      </div>
-      <div class="island-message" id="islandMessage">
-        Your smart calculator is ready.
-      </div>
-      <div class="island-actions">
-        <button onclick="event.stopPropagation();toast('KJ Calculator ready!')">Status</button>
-        <button onclick="event.stopPropagation();toggleIsland()">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="container">
-
-<header class="header">
-  <div>
-    <div class="logo">KJ <span>CALCULATOR</span></div>
-    <div class="version">ULTIMATE EDITION · 2026</div>
-  </div>
-
-  <div class="header-actions">
-    <button class="icon-btn" onclick="toggleAngle()" title="Angle mode">°</button>
-    <button class="icon-btn" onclick="switchPanel('settings')" title="Settings">⚙</button>
-  </div>
+<header>
+ <div class="brand">KJ <span>CALCULATOR</span></div>
+ <button class="topbtn" onclick="showHistory()">☷ History</button>
 </header>
 
-<!-- Calculator display -->
 <section class="display">
-  <div class="display-top">
-    <span>SCIENTIFIC CALCULATOR</span>
-    <button class="mode-pill" id="anglePill" onclick="toggleAngle()">DEG</button>
-  </div>
-
-  <div class="expression" id="expression"></div>
-  <div class="result" id="result">0</div>
-
-  <div class="display-bottom">
-    <span id="displayStatus">Ready</span>
-    <button class="copy-btn" onclick="copyResult()">COPY RESULT ▣</button>
-  </div>
+ <div class="status">
+  <span id="modeLabel">SCIENTIFIC • DEG</span>
+  <span id="memoryLabel">MEMORY EMPTY</span>
+ </div>
+ <div class="expression" id="expression">Ready</div>
+ <div class="result" id="result">0</div>
 </section>
 
-<!-- Main tabs -->
-<div class="tabs">
-  <button class="tab active" onclick="switchPanel('calculator')">Calculator</button>
-  <button class="tab" onclick="switchPanel('graph')">Graph</button>
-  <button class="tab" onclick="switchPanel('equations')">Equations</button>
-  <button class="tab" onclick="switchPanel('converter')">Convert</button>
-  <button class="tab" onclick="switchPanel('percentage')">Percent</button>
-  <button class="tab" onclick="switchPanel('history')">History</button>
-  <button class="tab" onclick="switchPanel('formulas')">Formulas</button>
-  <button class="tab" onclick="switchPanel('settings')">Settings</button>
+<div class="tools">
+ <button class="tool" onclick="toggleAngle()" id="angleBtn">DEG</button>
+ <button class="tool" onclick="memory('clear')">MC</button>
+ <button class="tool" onclick="memory('recall')">MR</button>
+ <button class="tool" onclick="memory('add')">M+</button>
+ <button class="tool" onclick="copyResult()">COPY</button>
 </div>
 
-<!-- Calculator -->
-<section class="panel active" id="calculator">
+<section class="keypad">
+ <button class="key action" onclick="clearAll()">AC</button>
+ <button class="key action" onclick="backspace()">⌫</button>
+ <button class="key fn" onclick="insert('(')">(</button>
+ <button class="key fn" onclick="insert('/')">÷</button>
 
-  <div class="keypad">
+ <button class="key fn" onclick="insert('sin(')">sin</button>
+ <button class="key fn" onclick="insert('cos(')">cos</button>
+ <button class="key fn" onclick="insert('tan(')">tan</button>
+ <button class="key fn" onclick="insert('*')">×</button>
 
-    <button class="key function" onclick="insert('sin(')">sin</button>
-    <button class="key function" onclick="insert('cos(')">cos</button>
-    <button class="key function" onclick="insert('tan(')">tan</button>
-    <button class="key function" onclick="insert('sqrt(')">√</button>
+ <button class="key" onclick="insert('7')">7</button>
+ <button class="key" onclick="insert('8')">8</button>
+ <button class="key" onclick="insert('9')">9</button>
+ <button class="key fn" onclick="insert('-')">−</button>
 
-    <button class="key function" onclick="insert('log(')">log</button>
-    <button class="key function" onclick="insert('ln(')">ln</button>
-    <button class="key function" onclick="insert('π')">π</button>
-    <button class="key function" onclick="insert('^')">xʸ</button>
+ <button class="key" onclick="insert('4')">4</button>
+ <button class="key" onclick="insert('5')">5</button>
+ <button class="key" onclick="insert('6')">6</button>
+ <button class="key fn" onclick="insert('+')">+</button>
 
-    <button class="key danger" onclick="clearAll()">AC</button>
-    <button class="key function" onclick="backspace()">⌫</button>
-    <button class="key function" onclick="insert('(')">(</button>
-    <button class="key function" onclick="insert(')')">)</button>
+ <button class="key" onclick="insert('1')">1</button>
+ <button class="key" onclick="insert('2')">2</button>
+ <button class="key" onclick="insert('3')">3</button>
+ <button class="key equal" onclick="calculate()">=</button>
 
-    <button class="key" onclick="insert('7')">7</button>
-    <button class="key" onclick="insert('8')">8</button>
-    <button class="key" onclick="insert('9')">9</button>
-    <button class="key operator" onclick="insert('÷')">÷</button>
+ <button class="key zero" onclick="insert('0')">0</button>
+ <button class="key" onclick="insert('.')">.</button>
+ <button class="key fn" onclick="insert(')')">)</button>
 
-    <button class="key" onclick="insert('4')">4</button>
-    <button class="key" onclick="insert('5')">5</button>
-    <button class="key" onclick="insert('6')">6</button>
-    <button class="key operator" onclick="insert('×')">×</button>
+ <button class="key fn" onclick="insert('sqrt(')">√</button>
+ <button class="key fn" onclick="insert('^')">xʸ</button>
+ <button class="key fn" onclick="insert('log(')">log</button>
+ <button class="key fn" onclick="insert('ln(')">ln</button>
 
-    <button class="key" onclick="insert('1')">1</button>
-    <button class="key" onclick="insert('2')">2</button>
-    <button class="key" onclick="insert('3')">3</button>
-    <button class="key operator" onclick="insert('-')">−</button>
-
-    <button class="key zero" onclick="insert('0')">0</button>
-    <button class="key" onclick="insert('.')">.</button>
-    <button class="key operator" onclick="insert('+')">+</button>
-
-    <button class="key function" onclick="insert('π*')">π×</button>
-    <button class="key function" onclick="insert('e')">e</button>
-    <button class="key function" onclick="insert('!')">n!</button>
-    <button class="key equal" onclick="calculate()">=</button>
-
-  </div>
+ <button class="key fn" onclick="insert('pi')">π</button>
+ <button class="key fn" onclick="insert('e')">e</button>
+ <button class="key fn" onclick="insert('%')">%</button>
+ <button class="key action" onclick="insert('*(-1)')">±</button>
 </section>
 
-<!-- Graph -->
-<section class="panel" id="graph">
-  <h3>Function Graph</h3>
-  <p>Plot mathematical functions. Example: sin(x), x^2, 2*x+3</p>
+<footer>
+ <span>Scientific Calculator</span>
+ <strong>KJ SYSTEMS © 2026</strong>
+</footer>
+</div>
 
-  <div class="field">
-    <label>FUNCTION f(x)</label>
-    <input id="graphFunction" value="sin(x)" placeholder="e.g. x^2">
+<div class="modal" id="historyModal" onclick="closeHistory(event)">
+ <div class="sheet">
+  <div class="sheethead">
+   <h3>History</h3>
+   <button onclick="clearHistory()">Clear</button>
+   <button onclick="hideHistory()">✕</button>
   </div>
+  <div class="history" id="historyList"></div>
+ </div>
+</div>
 
-  <div class="grid2">
-    <div class="field">
-      <label>X MIN</label>
-      <input id="xmin" type="number" value="-10">
-    </div>
-    <div class="field">
-      <label>X MAX</label>
-      <input id="xmax" type="number" value="10">
-    </div>
-  </div>
+<script>
+let expression="";
+let memoryValue=0;
+let angleMode="DEG";
+let history=[];
+let justCalculated=false;
 
-  <button class="action-btn" onclick="plotGraph()">PLOT GRAPH</button>
+const resultEl=document.getElementById("result");
+const expressionEl=document.getElementById("expression");
 
-  <div class="graph-wrap" style="margin-top:12px">
-    <canvas id="graphCanvas"></canvas>
-  </div>
+function render(){
+ resultEl.textContent=expression||"0";
+ document.getElementById("angleBtn").textContent=angleMode;
+ document.getElementById("modeLabel").textContent="SCIENTIFIC • "+angleMode;
+ document.getElementById("memoryLabel").textContent=
+ memoryValue===0?"MEMORY EMPTY":"MEMORY SAVED";
+}
 
-  <div class="output" id="graphOutput">Enter a function and plot it.</div>
-</section>
+function insert(value){
+ if(justCalculated){
+  if(/[0-9.]/.test(value)) expression="";
+  justCalculated=false;
+ }
+ expression+=value;
+ expressionEl.textContent="INPUT";
+ render();
+}
 
-<!-- Equations -->
-<section class="panel" id="equations">
-  <h3>Equation Solver</h3>
-  <p>Solves two simultaneous linear equations.</p>
+function clearAll(){
+ expression="";
+ justCalculated=false;
+ expressionEl.textContent="Ready";
+ render();
+}
 
-  <div class="output" style="margin-bottom:12px">
-    <strong>Example:</strong><br>
-    2x + 3y = 12<br>
-    x − y = 1
-  </div>
+function backspace(){
+ expression=expression.slice(0,-1);
+ justCalculated=false;
+ render();
+}
 
-  <div class="grid2">
-    <div class="field"><label>Equation 1 · A</label>
-      <input id="a1" type="number" value="2">
-    </div>
-    <div class="field"><label>Equation 1 · B</label>
-      <input id="b1" type="number" value="3">
-    </div>
-    <div class="field"><label>Equation 1 · C</label>
-      <input id="c1" type="number" value="12">
-    </div>
-  </div>
+function toggleAngle(){
+ angleMode=angleMode==="DEG"?"RAD":"DEG";
+ render();
+}
 
-  <div class="output" style="margin-bottom:12px">
-    <strong>Equation 1:</strong> Ax + By = C
-  </div>
+function evaluateExpression(input){
+ if(!input) throw Error("Empty expression");
 
-  <div class="grid2">
-    <div class="field"><label>Equation 2 · A</label>
-      <input id="a2" type="number" value="1">
-    </div>
-    <div class="field"><label>Equation 2 · B</label>
-      <input id="b2" type="number" value="-1">
-    </div>
-    <div class="field"><label>Equation 2 · C</label>
-      <input id="c2" type="number" value="1">
-    </div>
-  </div>
+ let s=input.replace(/\s/g,"");
 
-  <div class="output" style="margin-bottom:12px">
-    <strong>Equation 2:</strong> Ax + By = C
-  </div>
+ if(!/^[0-9a-zA-Z+\-*/().%^]+$/.test(s))
+  throw Error("Invalid characters");
 
-  <button class="action-btn" onclick="solveEquations()">SOLVE x AND y</button>
-  <div class="output" id="equationOutput">Solution will appear here.</div>
-</section>
+ s=s.replace(/\bpi\b/gi,"Math.PI");
+ s=s.replace(/\be\b/g,"Math.E");
+ s=s.replace(/\bsqrt\(/g,"Math.sqrt(");
+ s=s.replace(/\blog\(/g,"Math.log10(");
+ s=s.replace(/\bln\(/g,"Math.log(");
 
-<!-- Converter -->
-<section class="panel" id="converter">
-  <h3>Unit Converter</h3>
-  <p>Convert measurements quickly.</p>
+ let angle=angleMode==="DEG"?"Math.PI/180*":"";
 
-  <div class="field">
-    <label>CONVERSION TYPE</label>
-    <select id="convertType" onchange="updateConvertUnits()">
-      <option value="length">Length</option>
-      <option value="mass">Mass</option>
-      <option value="temperature">Temperature</option>
-      <option value="time">Time</option>
-      <option value="volume">Volume</option>
-      <option value="speed">Speed</option>
-    </select>
-  </div>
+ s=s.replace(/\bsin\(/g,"Math.sin("+angle);
+ s=s.replace(/\bcos\(/g,"Math.cos("+angle);
+ s=s.replace(/\btan\(/g,"Math.tan("+angle);
 
-  <div class="field">
-    <label>VALUE</label>
-    <input id="convertValue" type="number" value="1">
-  </div>
+ s=s.replace(/\^/g,"**");
+ s=s.replace(/%/g,"/100");
 
-  <div class="grid2">
-    <div class="field">
-      <label>FROM</label>
-      <select id="convertFrom"></select>
-    </div>
-    <div class="field">
-      <label>TO</label>
-      <select id="convertTo"></select>
-    </div>
-  </div>
+ let check=s.replace(/Math\.(PI|E|sqrt|log10|log|sin|cos|tan)/g,"");
 
-  <button class="action-btn" onclick="convertUnits()">CONVERT</button>
-  <div class="output" id="convertOutput">Your conversion will appear here.</div>
-</section>
+ if(!/^[0-9+\-*/().\s]+$/.test(check))
+  throw Error("Invalid expression");
 
-<!-- Percentage -->
-<section class="panel" id="percentage">
-  <h3>Percentage Tools</h3>
-  <p>Calculate percentages and changes.</p>
+ let answer=Function('"use strict";return ('+s+')')();
 
-  <div class="field">
-    <label>WHAT PERCENT OF A IS B?</label>
-    <input id="percentB" type="number" placeholder="B">
-  </div>
-  <div class="field">
-    <label>TOTAL VALUE A</label>
-    <input id="percentA" type="number" placeholder="A">
-  </div>
+ if(typeof answer!=="number"||!Number.isFinite(answer))
+  throw Error("Math error");
 
-  <button class="action-btn" onclick="percentOf()">CALCULATE PERCENT</button>
-  <div class="output" id="percentOutput"></div>
+ return answer;
+}
 
-  <hr style="border-color:var(--border);margin:18px 0">
+function formatNumber(n){
+ return Number(n.toPrecision(12)).toString();
+}
 
-  <div class="field">
-    <label>FIND X% OF A NUMBER</label>
-    <input id="percentX" type="number" placeholder="Percentage">
-  </div>
-  <div class="field">
-    <label>NUMBER</label>
-    <input id="percentNum" type="number" placeholder="Number">
-  </div>
+function calculate(){
+ try{
+  let original=expression;
+  let answer=evaluateExpression(expression);
+  let formatted=formatNumber(answer);
 
-  <button class="action-btn" onclick="findPercent()">FIND VALUE</button>
-  <div class="output" id="percentOutput2"></div>
+  history.unshift({question:original,answer:formatted});
+  history=history.slice(0,50);
 
-  <hr style="border-color:var(--border);margin:18px 0">
+  expression=formatted;
+  expressionEl.textContent=original+" =";
+  resultEl.textContent=formatted;
+  justCalculated=true;
+ }catch(error){
+  resultEl.textContent="Error";
+  expressionEl.textContent="Check expression";
+ }
+}
 
-  <div class="field">
-    <label>PERCENTAGE CHANGE · OLD VALUE</label>
-    <input id="oldVal" type="number">
-  </div>
-  <div class="field">
-    <label>NEW VALUE</label>
-    <input id="newVal" type="number">
-  </div>
+function memory(action){
+ try{
+  if(action==="clear") memoryValue=0;
+  if(action==="add") memoryValue+=evaluateExpression(expression);
+  if(action==="recall"){
+   expression+=String(memoryValue);
+   justCalculated=false;
+  }
+  render();
+ }catch(error){
+  expressionEl.textContent="Invalid memory operation";
+ }
+}
 
-  <button class="action-btn" onclick="percentChange()">CALCULATE CHANGE</button>
-  <div class="output" id="percentOutput3"></div>
-</section>
+function copyResult(){
+ let text=resultEl.textContent;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(text).then(()=>{
+   expressionEl.textContent="Copied!";
+  }).catch(()=>{
+   expressionEl.textContent="Copy unavailable";
+  });
+ }else{
+  expressionEl.textContent="Copy unavailable";
+ }
+}
 
-<!-- History -->
-<section class="panel" id="history">
-  <h3>Calculation History</h3>
-  <p>Your recent calculations are saved on this device.</p>
+function showHistory(){
+ let list=document.getElementById("historyList");
+ list.replaceChildren();
 
-  <div class="history-tools">
-    <span style="font-size:12px;color:var(--muted)">Recent calculations</span>
-    <button class="small-btn" onclick="clearHistory()">Clear</button>
-  </div>
+ if(history.length===0){
+  list.textContent="No calculations yet.";
+ }else{
+  history.forEach(item=>{
+   let div=document.createElement("div");
+   div.className="historyitem";
 
-  <div id="historyList"></div>
-</section>
+   let small=document.createElement("small");
+   small.textContent=item.question;
 
-<!-- Formula Library -->
-<section class="panel" id="formulas">
-  <h3>Formula Library</h3>
-  <p>Quick-reference mathematical formulas.</p>
+   let strong=document.createElement("strong");
+   strong.textContent="= "+item.answer;
 
-  <div class="formula">
-    <h4>Quadratic Equation</h4>
-    <div>x = (-b ± √(b²−4ac)) / 2a</div>
-  </div>
+   div.append(small,strong);
+   div.onclick=()=>{
+    expression=item.answer;
+    justCalculated=true;
+    expressionEl.textContent="History result";
+    render();
+    hideHistory();
+   };
+   list.appendChild(div);
+  });
+ }
 
-  <div class="formula">
-    <h4>Pythagoras</h4>
-    <div>a² + b² = c²</div>
-  </div>
+ document.getElementById("historyModal").classList.add("show");
+}
 
-  <div class="formula">
-    <h4>Area of Circle</h4>
-    <div>A = πr²</div>
-  </div>
+function hideHistory(){
+ document.getElementById("historyModal").classList.remove("show");
+}
 
-  <div class="formula">
-    <h4>Circumference</h4>
-    <div>C = 2πr</div>
-  </div>
+function closeHistory(event){
+ if(event.target.id==="historyModal") hideHistory();
+}
 
-  <div class="formula">
-    <h4>Simple Interest</h4>
-    <div>I = P × R × T / 100</div>
-  </div>
+function clearHistory(){
+ history=[];
+ showHistory();
+}
 
-  <div class="formula">
-    <h4>Compound Interest</h4>
-    <div>A = P(1 + r/n)ⁿᵗ</div>
-  </div>
+document.addEventListener("keydown",function(event){
+ if(/^[0-9.]$/.test(event.key)) insert(event.key);
+ else if(["+","-","*","/","^","(",")","%"].includes(event.key))
+  insert(event.key);
+ else if(event.key==="Enter"||event.key==="="){
+  event.preventDefault();
+  calculate();
+ }
+ else if(event.key==="Backspace") backspace();
+ else if(event.key==="Escape") clearAll();
+});
 
-  <div class="formula">
-    <h4>Speed</h4>
-    <div>Speed = Distance / Time</div>
-  </div>
-
-  <div class="formula">
-    <h4>Density</h4>
-    <div>Density = Mass / V
+render();
+</script>
+</body>
+</html>
