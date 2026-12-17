@@ -3,10 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080a10">
-<title>KJ Calculator</title>
-
+<title>KJ Calculator V2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{
@@ -15,77 +14,85 @@ body{
  height:100dvh;overflow:hidden;
 }
 .app{
- max-width:480px;width:100%;height:100dvh;
- margin:auto;padding:12px 16px;
- display:flex;flex-direction:column;gap:10px;
+ width:100%;max-width:480px;height:100dvh;
+ margin:auto;
+ padding:8px 15px max(8px,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;gap:8px;
 }
 header{
- height:45px;display:flex;
- justify-content:space-between;align-items:center;
+ flex:0 0 42px;
+ display:flex;align-items:center;justify-content:space-between;
 }
 .brand{font-size:19px;font-weight:900;letter-spacing:1px}
 .brand span{color:#a78bfa}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;touch-action:manipulation}
 .topbtn{
- background:#171c2a;color:white;
- border:1px solid #30364a;border-radius:12px;padding:10px;
+ background:#171c2a;color:white;border:1px solid #30364a;
+ border-radius:12px;padding:9px 12px;font-size:14px;
 }
 .display{
- flex:1;min-height:120px;max-height:220px;
- border:1px solid #292f40;border-radius:23px;
- background:linear-gradient(140deg,#1a2031,#0c101a);
- padding:18px;display:flex;flex-direction:column;
+ flex:1.05;min-height:90px;max-height:190px;
+ background:linear-gradient(140deg,#171d2c,#0d111b);
+ border:1px solid #30364a;border-radius:23px;
+ padding:15px;display:flex;flex-direction:column;
  justify-content:flex-end;overflow:hidden;
 }
 .status{
  display:flex;justify-content:space-between;
- color:#929bb0;font-size:10px;
- letter-spacing:1px;margin-bottom:auto;
+ color:#929bb0;font-size:10px;letter-spacing:1px;
+ margin-bottom:auto;
 }
 .expression{
  text-align:right;color:#929bb0;
- font-size:19px;min-height:30px;
- overflow:hidden;white-space:nowrap;
+ font-size:clamp(15px,4vw,20px);
+ min-height:27px;white-space:nowrap;overflow:hidden;
 }
 .result{
- text-align:right;font-size:clamp(38px,10vw,56px);
- font-weight:700;overflow-x:auto;white-space:nowrap;
+ text-align:right;font-size:clamp(34px,10vw,53px);
+ font-weight:700;white-space:nowrap;overflow-x:auto;
+ scrollbar-width:none;
 }
-.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tools{
+ flex:0 0 39px;
+ display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
 .tool{
  background:#171c2a;color:#c8c9e8;
  border:1px solid #30364a;border-radius:11px;
- padding:10px 2px;font-size:12px;
+ font-size:clamp(10px,3vw,13px);
 }
 .keypad{
- flex:1.5;min-height:0;
- display:grid;grid-template-columns:repeat(4,1fr);
- grid-template-rows:repeat(7,minmax(0,1fr));
- gap:7px;
+ flex:2.5;min-height:0;
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:repeat(8,minmax(0,1fr));
+ gap:6px;
 }
 .key{
- border:1px solid #292f40;border-radius:16px;
+ min-width:0;min-height:0;
+ border:1px solid #292f40;border-radius:15px;
  background:#1a2030;color:white;
- font-size:22px;font-weight:600;
+ font-size:clamp(17px,6vw,25px);
+ font-weight:650;
 }
-.key:active{background:#414b64}
+.key:active{background:#424b64;transform:scale(.97)}
 .fn{background:#19182b;color:#bba5ff}
 .action{background:#293044;color:#e2c8ff}
 .equal{
  background:linear-gradient(140deg,#aa91ff,#7654d7);
- border:0;font-size:27px;
+ border:0;font-size:28px;
 }
 .zero{grid-column:span 2}
 footer{
- height:22px;display:flex;
- justify-content:space-between;align-items:center;
- font-size:10px;color:#929bb0;
+ flex:0 0 17px;
+ display:flex;justify-content:space-between;
+ align-items:center;font-size:9px;color:#929bb0;
 }
 footer strong{color:#a78bfa}
 .modal{
  position:fixed;inset:0;background:#000c;
  display:none;align-items:flex-end;justify-content:center;
- padding:12px;
+ padding:12px;z-index:10;
 }
 .modal.show{display:flex}
 .sheet{
@@ -107,15 +114,16 @@ footer strong{color:#a78bfa}
 .historyitem small{color:#9ba4b9}
 .historyitem strong{display:block;margin-top:5px}
 @media(max-height:700px){
- .app{padding:8px 13px;gap:7px}
- .display{min-height:90px;padding:12px}
- .keypad{gap:5px}
- .key{border-radius:12px;font-size:19px}
- .tool{padding:7px 2px}
+ .app{gap:5px;padding:5px 12px max(5px,env(safe-area-inset-bottom))}
+ header{flex-basis:34px}
+ .display{flex:0.85;padding:10px;min-height:75px}
+ .tools{flex-basis:32px}
+ .keypad{flex:2.5;gap:4px}
+ .key{border-radius:11px;font-size:19px}
+ footer{flex-basis:13px}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
 
@@ -219,7 +227,7 @@ function render(){
 
 function insert(value){
  if(justCalculated){
-  if(/[0-9.]/.test(value)) expression="";
+  if(/[0-9.]/.test(value))expression="";
   justCalculated=false;
  }
  expression+=value;
@@ -246,7 +254,7 @@ function toggleAngle(){
 }
 
 function evaluateExpression(input){
- if(!input) throw Error("Empty expression");
+ if(!input)throw Error("Empty");
 
  let s=input.replace(/\s/g,"");
 
@@ -259,7 +267,7 @@ function evaluateExpression(input){
  s=s.replace(/\blog\(/g,"Math.log10(");
  s=s.replace(/\bln\(/g,"Math.log(");
 
- let angle=angleMode==="DEG"?"Math.PI/180*":"";
+ const angle=angleMode==="DEG"?"Math.PI/180*":"";
 
  s=s.replace(/\bsin\(/g,"Math.sin("+angle);
  s=s.replace(/\bcos\(/g,"Math.cos("+angle);
@@ -268,12 +276,12 @@ function evaluateExpression(input){
  s=s.replace(/\^/g,"**");
  s=s.replace(/%/g,"/100");
 
- let check=s.replace(/Math\.(PI|E|sqrt|log10|log|sin|cos|tan)/g,"");
+ const check=s.replace(/Math\.(PI|E|sqrt|log10|log|sin|cos|tan)/g,"");
 
  if(!/^[0-9+\-*/().\s]+$/.test(check))
   throw Error("Invalid expression");
 
- let answer=Function('"use strict";return ('+s+')')();
+ const answer=Function('"use strict";return ('+s+')')();
 
  if(typeof answer!=="number"||!Number.isFinite(answer))
   throw Error("Math error");
@@ -287,9 +295,9 @@ function formatNumber(n){
 
 function calculate(){
  try{
-  let original=expression;
-  let answer=evaluateExpression(expression);
-  let formatted=formatNumber(answer);
+  const original=expression;
+  const answer=evaluateExpression(expression);
+  const formatted=formatNumber(answer);
 
   history.unshift({question:original,answer:formatted});
   history=history.slice(0,50);
@@ -306,46 +314,43 @@ function calculate(){
 
 function memory(action){
  try{
-  if(action==="clear") memoryValue=0;
-  if(action==="add") memoryValue+=evaluateExpression(expression);
+  if(action==="clear")memoryValue=0;
+  if(action==="add")memoryValue+=evaluateExpression(expression);
   if(action==="recall"){
    expression+=String(memoryValue);
    justCalculated=false;
   }
   render();
  }catch(error){
-  expressionEl.textContent="Invalid memory operation";
+  expressionEl.textContent="Invalid operation";
  }
 }
 
 function copyResult(){
- let text=resultEl.textContent;
  if(navigator.clipboard){
-  navigator.clipboard.writeText(text).then(()=>{
-   expressionEl.textContent="Copied!";
-  }).catch(()=>{
-   expressionEl.textContent="Copy unavailable";
-  });
+  navigator.clipboard.writeText(resultEl.textContent)
+   .then(()=>expressionEl.textContent="Copied!")
+   .catch(()=>expressionEl.textContent="Copy unavailable");
  }else{
   expressionEl.textContent="Copy unavailable";
  }
 }
 
 function showHistory(){
- let list=document.getElementById("historyList");
+ const list=document.getElementById("historyList");
  list.replaceChildren();
 
- if(history.length===0){
+ if(!history.length){
   list.textContent="No calculations yet.";
  }else{
   history.forEach(item=>{
-   let div=document.createElement("div");
+   const div=document.createElement("div");
    div.className="historyitem";
 
-   let small=document.createElement("small");
+   const small=document.createElement("small");
    small.textContent=item.question;
 
-   let strong=document.createElement("strong");
+   const strong=document.createElement("strong");
    strong.textContent="= "+item.answer;
 
    div.append(small,strong);
@@ -359,7 +364,6 @@ function showHistory(){
    list.appendChild(div);
   });
  }
-
  document.getElementById("historyModal").classList.add("show");
 }
 
@@ -368,7 +372,7 @@ function hideHistory(){
 }
 
 function closeHistory(event){
- if(event.target.id==="historyModal") hideHistory();
+ if(event.target.id==="historyModal")hideHistory();
 }
 
 function clearHistory(){
@@ -376,16 +380,16 @@ function clearHistory(){
  showHistory();
 }
 
-document.addEventListener("keydown",function(event){
- if(/^[0-9.]$/.test(event.key)) insert(event.key);
+document.addEventListener("keydown",event=>{
+ if(/^[0-9.]$/.test(event.key))insert(event.key);
  else if(["+","-","*","/","^","(",")","%"].includes(event.key))
   insert(event.key);
  else if(event.key==="Enter"||event.key==="="){
   event.preventDefault();
   calculate();
  }
- else if(event.key==="Backspace") backspace();
- else if(event.key==="Escape") clearAll();
+ else if(event.key==="Backspace")backspace();
+ else if(event.key==="Escape")clearAll();
 });
 
 render();
